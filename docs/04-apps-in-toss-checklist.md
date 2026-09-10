@@ -1,22 +1,20 @@
 # Apps in Toss 배포 체크리스트
 
-## granite.config.ts 설정
+## apps-in-toss.config.ts 설정
+
+> SDK 3.x부터 설정 파일 이름이 `granite.config.ts`에서 `apps-in-toss.config.ts`로 바뀌었어요.
 
 ```typescript
 export default defineConfig({
   appName: 'today-roulette',
   brand: {
-    displayName: '오늘의 룰렛',
     primaryColor: '#3182F6',
   },
-  web: {
-    commands: {
-      dev: 'vite',
-      build: 'vite build',
-    },
-    outdir: 'dist',
-  },
+  webBundleDir: 'dist',
   permissions: [],
+  navigationBar: {
+    withBackButton: false,
+  },
 });
 ```
 
@@ -33,9 +31,9 @@ export default defineConfig({
 
 ### AIT SDK 연동 확인
 
-- [ ] `window.__AIT_BRIDGE__` 존재 여부 확인 (`isAdSupported()` 함수 참조)
-- [ ] `loadFullScreenAd({ adGroupId })` 호출 테스트
-- [ ] `showFullScreenAd({ adGroupId })` — result: `'completed' | 'dismissed'` 처리
+- [ ] `GoogleAdMob.loadAppsInTossAdMob.isSupported()` 로 AIT 환경 여부 확인
+- [ ] `loadAppsInTossAdMob({ options, onEvent, onError })` 호출 테스트
+- [ ] `showAppsInTossAdMob({ options, onEvent, onError })` — `userEarnedReward` / `dismissed` / `failedToShow` 이벤트 처리
 
 ### WebView 호환성
 

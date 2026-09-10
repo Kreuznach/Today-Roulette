@@ -1,12 +1,40 @@
 # 진행 상황 추적
 
-## 현재 버전: v1.5.0
+## 현재 버전: v1.6.0
 
-> 마지막 업데이트: 2026-05-08
+> 마지막 업데이트: 2026-09-10
 
 ---
 
 ## ✅ 완료된 작업
+
+### v1.6.0 업데이트 — 토스 SDK 최신 버전으로 업그레이드
+
+> 이 업데이트가 뭐 하는 건지 쉽게 설명하면? 우리 앱은 "토스 SDK"라는 도구 상자를 빌려서 토스 앱 안에서 움직여요. 토스가 이 도구 상자를 새 버전으로 업그레이드했고(2.x → 3.x), 토스는 앱들이 최소 **3.1 버전 이상**을 쓰길 권장해요. 그래서 우리 앱이 쓰는 도구 상자도 최신 버전인 **3.4.0**으로 교체했어요.
+
+- [x] `package.json` — `@apps-in-toss/web-framework` `2.4.7` → `3.4.0` 로 업그레이드
+- [x] `granite.config.ts` → **`apps-in-toss.config.ts`** 로 파일명 변경 (SDK 3.x 공식 마이그레이션 도구 `ait migrate v3` 사용)
+  - `brand.displayName`, `brand.icon`, `web.port` 등 3.x에서 사라진 필드 정리 (아이콘/노출명은 이제 Toss 파트너 콘솔에서 직접 관리)
+  - `outdir` → `webBundleDir` 로 이름 변경
+- [x] `package.json` — `build` 스크립트가 `tsc → vite build → ait build` 순서로 한 번에 실행되도록 통합
+  - `build:ait` 스크립트 경로를 `ait.js` → `bin/ait.js` (3.x 새 CLI 위치)로 수정
+- [x] `vite.config.ts` — `@apps-in-toss/devtools` unplugin 추가 (브라우저에서 mock SDK로 테스트할 수 있게 해주는 개발용 도구)
+- [x] `src/data/appInfo.json` — 앱 정보 화면의 "최근 업데이트" 문구를 오늘 날짜(2026.09.10)로 갱신, 패치노트 항목 추가
+- [x] `today-roulette.ait` — 새 SDK 버전으로 다시 빌드 (deploymentId: 01a08a51-a710-75c9-bda8-e6353867b5e3)
+- [x] `docs/04-apps-in-toss-checklist.md`, `docs/08-ait-build-guide.md` — 새 설정 파일 이름·필드·명령어로 갱신
+
+#### 🔍 버전 확인 및 실행 테스트 (초등·중학생도 이해할 수 있는 설명)
+
+1. **버전이 진짜 바뀌었는지 확인하는 법**
+   - 터미널에서 `npm view @apps-in-toss/web-framework version` 을 치면 토스가 배포한 가장 최신 버전 번호가 나와요. (확인 결과: `3.4.0`)
+   - `node_modules/@apps-in-toss/web-framework/package.json` 파일을 열어 `"version"` 값을 보면, 우리 프로젝트에 실제로 설치된 버전을 알 수 있어요. (확인 결과: `3.4.0` ✅ 3.1 이상 조건 충족)
+2. **타입 체크** — `pnpm run typecheck` 실행 → 오류 0개 (코드가 SDK와 잘 맞는다는 뜻이에요)
+3. **웹 빌드** — `pnpm run build` 실행 → `dist/` 폴더와 `today-roulette.ait` 파일이 문제없이 만들어짐
+4. **실행 테스트** — `pnpm run dev` 로 개발 서버를 켜고 브라우저로 접속해서 확인
+   - 홈 화면의 카테고리 5개 버튼이 정상적으로 보여요
+   - ℹ️ 앱 정보 버튼을 눌렀을 때 "최근 업데이트: 2026.09.10" 문구와 새 패치노트가 잘 보여요
+
+> 한 줄 요약: SDK를 최신 버전으로 바꾼 뒤에도 앱이 예전처럼 잘 켜지고, 잘 빌드되고, 화면도 그대로 잘 나오는 걸 확인했어요!
 
 ### v1.5.0 업데이트
 - [x] `src/pages/ResultPage.tsx` — 광고 시청 성공 후 `spinRetry()` 즉시 호출 제거, `/roulette?state=isRetry` 로 이동하도록 변경

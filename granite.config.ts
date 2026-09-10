@@ -1,6 +1,6 @@
 /**
  * granite.config.ts
- * Apps in Toss WebView 미니앱 설정 파일 (@apps-in-toss/web-framework v2.x)
+ * Apps in Toss WebView 미니앱 설정 파일 (@apps-in-toss/web-framework v3.x)
  *
  * [심사 제출 전 확인 사항]
  * - brand.icon: Toss 파트너 콘솔에서 심사용 아이콘을 업로드하고 발급된 URL로 교체 필요
