@@ -1,80 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RouletteResultItem } from '../types';
 import { calcSpinRotation } from '../utils/random';
-
-/** result_key → 이모지 룩업 맵 */
-const RESULT_EMOJIS: Record<string, string> = {
-  // ── energy ──────────────────────────────────────────────
-  runaway_train_mode: '🚂',
-  calm_otter_mode: '🦦',
-  silent_observer_mode: '🔭',
-  infinite_positive_mode: '🌟',
-  careful_turtle_mode: '🐢',
-  flash_lightning_mode: '⚡',
-  foggy_haze_mode: '🌫️',
-  solid_rock_mode: '🪨',
-  free_wind_mode: '💨',
-  cool_analyst_mode: '🔍',
-  warm_sunshine_mode: '☀️',
-  before_earthquake_mode: '🌋',
-  // ── spending ────────────────────────────────────────────
-  impulse_buy_alert: '🛍️',
-  value_hunter_mode: '🎯',
-  small_luxury_day: '💅',
-  full_saving_mode: '🐷',
-  benefit_collector_mode: '🎁',
-  subscription_clean_up_day: '✂️',
-  delivery_temptation_mode: '🛵',
-  cart_patrol_mode: '🛒',
-  coffee_ritual_day: '☕',
-  big_spend_warning: '💸',
-  point_use_day: '🎫',
-  buy_god_descends: '👑',
-  // ── meal ────────────────────────────────────────────────
-  broth_craving_day: '🍲',
-  light_meal_day: '🥗',
-  hearty_meal_day: '🍖',
-  solo_meal_day: '🍱',
-  eat_together_day: '🍻',
-  spicy_crave_day: '🌶️',
-  healthy_food_day: '🥦',
-  delivery_is_answer_day: '📦',
-  dine_out_day: '🍽️',
-  home_cooked_best_day: '🏠',
-  quick_fix_day: '⏱️',
-  new_menu_day: '🆕',
-  // ── social ──────────────────────────────────────────────
-  save_your_words_day: '🤫',
-  presence_explosion_day: '💥',
-  mediator_position_day: '⚖️',
-  silent_watchman_day: '👁️',
-  fast_reply_day: '📨',
-  listening_mode_day: '👂',
-  step_back_day: '🚶',
-  honest_speak_day: '💬',
-  considerate_day: '💝',
-  teamwork_master_day: '🤝',
-  meeting_focus_day: '📋',
-  intuition_100_day: '🔮',
-  // ── mission ─────────────────────────────────────────────
-  drink_2l_water: '💧',
-  walk_10_minutes: '👟',
-  no_delivery_today: '🚫',
-  clean_desk_mission: '🗂️',
-  stretch_3_minutes: '🧘',
-  send_gratitude_message: '💌',
-  sns_1hour_cut: '📵',
-  new_music_mission: '🎵',
-  sleep_early_challenge: '😴',
-  cook_own_meal: '🍳',
-  compliment_someone: '⭐',
-  write_one_line_diary: '📝',
-};
-
-/** result_key에 해당하는 이모지 반환. 없으면 카테고리 fallback 사용 */
-function getEmoji(resultKey: string, fallback = '🎲'): string {
-  return RESULT_EMOJIS[resultKey] ?? fallback;
-}
+import { getResultEmoji as getEmoji } from '../data/emojis';
+import { SPIN_BEFORE_LINES, SPIN_DURING_LINES, SPIN_DONE_LINE } from '../data/funTexts';
 
 interface RouletteWheelProps {
   items: RouletteResultItem[];
@@ -127,8 +55,24 @@ export function RouletteWheel({
 }: RouletteWheelProps) {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [phrase, setPhrase] = useState(
+    () => SPIN_BEFORE_LINES[Math.floor(Math.random() * SPIN_BEFORE_LINES.length)],
+  );
+  const [isDone, setIsDone] = useState(false);
   const targetIndexRef = useRef<number>(0);
   const rotationRef = useRef<number>(0);
+
+  // 돌아가는 동안 문구를 0.7초마다 바꿔 보여준다
+  useEffect(() => {
+    if (!isSpinning) return;
+    let i = Math.floor(Math.random() * SPIN_DURING_LINES.length);
+    setPhrase(SPIN_DURING_LINES[i]);
+    const timer = setInterval(() => {
+      i = (i + 1) % SPIN_DURING_LINES.length;
+      setPhrase(SPIN_DURING_LINES[i]);
+    }, 700);
+    return () => clearInterval(timer);
+  }, [isSpinning]);
 
   const segmentColors = getSegmentColors(categoryLightColor);
 
@@ -148,6 +92,8 @@ export function RouletteWheel({
 
     setTimeout(() => {
       setIsSpinning(false);
+      setIsDone(true);
+      setPhrase(SPIN_DONE_LINE);
       onSpinComplete(targetIndex);
     }, 2800);
   };
@@ -229,6 +175,20 @@ export function RouletteWheel({
             <circle cx={CX} cy={CY} r={INNER_R - 4} fill="white" opacity={0.25} />
           </g>
         </svg>
+      </div>
+
+      {/* 연출 문구 */}
+      <div
+        style={{
+          minHeight: '22px',
+          fontSize: isDone ? '16px' : '14px',
+          fontWeight: isDone ? 700 : 500,
+          color: isDone ? categoryColor : '#6B7684',
+          letterSpacing: '-0.3px',
+          textAlign: 'center',
+        }}
+      >
+        {phrase}
       </div>
 
       {/* 돌리기 버튼 */}

@@ -74,10 +74,29 @@
 | 키 | 형식 | 설명 |
 |----|------|------|
 | `roulette_today_record` | `RoulettePlayRecord JSON` | 오늘의 플레이 기록 |
-| `roulette_history` | `RoulettePlayRecord[] JSON` | 전체 히스토리 배열 |
+| `roulette_history` | `RoulettePlayRecord[] JSON` | 전체 히스토리 배열 (최근 30일 유지) |
+| `roulette_fun_stats` | `FunStats JSON` | 연속 방문 일수 + 도감(모은 결과) |
 
 - `roulette_today_record`는 매 로드 시 KST 날짜 비교 → 날짜 불일치 시 자동 삭제
 - `roulette_history`는 확정 시 `appendToHistory()`로 추가, `loadRecentHistory(7)`로 조회
+
+---
+
+## 재미 요소 데이터 (FunStats) — v1.7.0
+
+`src/features/roulette/storage/funStatsStorage.ts` 에서 관리해요.
+
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| `collected` | `string[]` | 지금까지 만난 `result_key` 목록 (도감, 최대 60개) |
+| `streak` | `number` | `lastDate` 까지 이어진 연속 일수 |
+| `bestStreak` | `number` | 가장 길었던 연속 일수 |
+| `lastDate` | `string \| null` | 마지막으로 결과를 확정한 KST 날짜 |
+| `lastNew` | `{ date, key } \| null` | 가장 최근에 새로 발견한 칸 (🆕 뱃지 표시용) |
+
+- 결과를 확정할 때 `recordFinalized()` 가 한 번만 호출돼요.
+- 키가 없으면(업데이트 전부터 쓰던 사용자) `roulette_history` 로 처음 한 번 자동 생성해요.
+- 문구·이모지 데이터: `data/funTexts.ts` (문구), `data/emojis.ts` (60개 결과 이모지)
 
 ---
 

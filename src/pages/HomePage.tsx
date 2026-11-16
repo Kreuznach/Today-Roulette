@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useRouletteGame } from '@/features/roulette/hooks/useRouletteGame';
 import { CategoryCard } from '@/features/roulette/components/CategoryCard';
 import { CATEGORIES } from '@/features/roulette/data/categories';
+import { getResultEmoji } from '@/features/roulette/data/emojis';
 import { InfoModal } from '@/components/InfoModal';
+import { FunStatsBar, TodayGreeting, MidnightCountdown } from '@/features/roulette/components/FunWidgets';
 import type { RouletteCategoryKey } from '@/features/roulette/types';
 
 export function HomePage() {
@@ -27,6 +29,7 @@ export function HomePage() {
             <div>
               <h1 className="app-title">오늘의 룰렛</h1>
               <p className="app-subtitle">오늘 결과가 확정됐어요</p>
+              <FunStatsBar />
             </div>
             <button
               onClick={() => setShowInfo(true)}
@@ -40,7 +43,10 @@ export function HomePage() {
           {/* 확정 카드 */}
           <div className="card" style={{ textAlign: 'center', padding: '32px 24px' }}>
             <div style={{ fontSize: '40px', marginBottom: '12px' }}>
-              {CATEGORIES.find((c) => c.key === todayRecord.category)?.icon}
+              {getResultEmoji(
+                todayRecord.finalResult?.result_key ?? '',
+                CATEGORIES.find((c) => c.key === todayRecord.category)?.icon,
+              )}
             </div>
             <div style={{ fontSize: '13px', color: '#8B95A1', marginBottom: '6px' }}>
               {todayRecord.categoryLabel}
@@ -50,12 +56,13 @@ export function HomePage() {
                 fontSize: '20px',
                 fontWeight: 700,
                 color: '#191F28',
-                marginBottom: '24px',
+                marginBottom: '16px',
                 letterSpacing: '-0.4px',
               }}
             >
               {todayRecord.finalResult?.title}
             </div>
+            <MidnightCountdown />
             <p style={{ fontSize: '14px', color: '#6B7684', lineHeight: 1.6, marginBottom: '24px' }}>
               내일 다시 돌릴 수 있어요 😊
             </p>
@@ -88,6 +95,7 @@ export function HomePage() {
             <div>
               <h1 className="app-title">오늘의 룰렛</h1>
               <p className="app-subtitle">카테고리가 선택됐어요</p>
+              <FunStatsBar />
             </div>
             <button
               onClick={() => setShowInfo(true)}
@@ -137,6 +145,7 @@ export function HomePage() {
             <div>
               <h1 className="app-title">오늘의 룰렛</h1>
               <p className="app-subtitle">결과를 확인해보세요</p>
+              <FunStatsBar />
             </div>
             <button
               onClick={() => setShowInfo(true)}
@@ -177,6 +186,7 @@ export function HomePage() {
           <div>
             <h1 className="app-title">오늘의 룰렛</h1>
             <p className="app-subtitle">오늘 궁금한 주제를 고르고 룰렛을 돌려보세요</p>
+            <FunStatsBar />
           </div>
           <button
             onClick={() => setShowInfo(true)}
@@ -186,6 +196,8 @@ export function HomePage() {
             ℹ️
           </button>
         </div>
+
+        <TodayGreeting />
 
         {/* 안내 */}
         <div

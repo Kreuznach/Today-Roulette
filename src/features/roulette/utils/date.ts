@@ -49,3 +49,24 @@ export function formatDateKorean(dateStr: string): string {
   const weekDay = weekDays[d.getUTCDay()];
   return `${month}월 ${day}일 (${weekDay})`;
 }
+
+/** 현재 KST 시(0~23)와 요일(0=일) */
+export function getNowPartsKST(): { hour: number; weekday: number } {
+  const d = new Date(Date.now() + KST_OFFSET_MS);
+  return { hour: d.getUTCHours(), weekday: d.getUTCDay() };
+}
+
+/** 다음 KST 자정까지 남은 시간(ms) */
+export function getMsUntilMidnightKST(): number {
+  const kstNow = Date.now() + KST_OFFSET_MS;
+  const dayMs = 24 * 60 * 60 * 1000;
+  return dayMs - (kstNow % dayMs);
+}
+
+/** 남은 시간을 "8시간 23분" 형태로 표시 */
+export function formatRemaining(ms: number): string {
+  const totalMin = Math.max(0, Math.ceil(ms / 60000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+}

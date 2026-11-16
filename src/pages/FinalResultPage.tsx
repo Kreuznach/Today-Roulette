@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { useRouletteGame } from '@/features/roulette/hooks/useRouletteGame';
 import { ResultCard } from '@/features/roulette/components/ResultCard';
 import { formatDateKorean } from '@/features/roulette/utils/date';
+import { FunStatsPraise } from '@/features/roulette/components/FunWidgets';
+import { loadFunStats, isNewDiscoveryToday } from '@/features/roulette/storage/funStatsStorage';
 
 export function FinalResultPage() {
   const navigate = useNavigate();
@@ -13,6 +15,7 @@ export function FinalResultPage() {
   }
 
   const finalResult = todayRecord.finalResult;
+  const isNewDiscovery = isNewDiscoveryToday(loadFunStats(), finalResult.result_key);
 
   return (
     <div className="page-container">
@@ -80,8 +83,11 @@ export function FinalResultPage() {
             categoryKey={todayRecord.category}
             result={finalResult}
             isFinalized={true}
+            isNewDiscovery={isNewDiscovery}
           />
         </div>
+
+        <FunStatsPraise />
 
         {/* 내일 안내 */}
         <div
@@ -98,6 +104,8 @@ export function FinalResultPage() {
             오늘은 여기까지예요 😊
             <br />
             <strong style={{ color: '#3182F6' }}>내일 자정 이후</strong>에 다시 돌릴 수 있어요.
+            <br />
+            결과가 마음에 들었다면 스크린샷 찰칵 📸
           </p>
         </div>
 

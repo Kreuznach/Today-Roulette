@@ -11,7 +11,7 @@
 | **타깃** | Toss 앱 사용자 (전 연령, 특히 MZ 세대) |
 | **플레이 주기** | 하루 1회 |
 | **세션 길이** | 약 1~2분 |
-| **재미 요소** | 룰렛 스핀 애니메이션, 광고 보고 재추첨, 기록 히스토리 |
+| **재미 요소** | 룰렛 스핀 애니메이션과 연출 문구, 이모지 결과 카드, 🔥 연속 방문, 📖 60칸 도감, 광고 보고 재추첨, 7일 이모지 달력 |
 
 ## 기술 스택
 
@@ -39,20 +39,25 @@ src/
 │   ├── types.ts                # 핵심 타입 정의
 │   ├── data/
 │   │   ├── categories.ts       # 5개 카테고리 메타데이터
-│   │   └── results.ts          # 60개 결과 데이터 (카테고리 × 12)
+│   │   ├── results.ts          # 60개 결과 데이터 (카테고리 × 12)
+│   │   ├── emojis.ts           # 60개 결과별 이모지 (룰렛·카드·달력 공통)
+│   │   └── funTexts.ts         # 재미 문구 모음 (룰렛 연출, 인사말, 칭찬)
 │   ├── utils/
 │   │   ├── random.ts           # 무작위 추첨, 회전각 계산
-│   │   └── date.ts             # KST 날짜 유틸
+│   │   └── date.ts             # KST 날짜·시간·자정 카운트다운 유틸
 │   ├── storage/
-│   │   └── rouletteStorage.ts  # localStorage CRUD
+│   │   ├── rouletteStorage.ts  # localStorage CRUD (오늘 기록, 히스토리)
+│   │   └── funStatsStorage.ts  # 연속 방문 + 도감 저장
 │   ├── hooks/
 │   │   ├── useRouletteGame.ts  # 게임 상태 중앙 관리 훅
 │   │   └── useRewardAd.ts      # 광고 상태 관리 훅
 │   └── components/
 │       ├── CategoryCard.tsx
-│       ├── RouletteWheel.tsx   # SVG 12칸 룰렛 + 스핀 애니메이션
-│       ├── ResultCard.tsx
-│       └── HistoryList.tsx
+│       ├── RouletteWheel.tsx   # SVG 12칸 룰렛 + 스핀 애니메이션 + 연출 문구
+│       ├── ResultCard.tsx      # 이모지 뱃지, 🆕 뱃지, 오늘의 한 줄
+│       ├── HistoryList.tsx
+│       ├── FunWidgets.tsx      # 🔥📖 칩, 인사말, 카운트다운, 칭찬 카드
+│       └── WeeklyCalendar.tsx  # 최근 7일 이모지 달력
 └── pages/
     ├── HomePage.tsx
     ├── CategoryPage.tsx

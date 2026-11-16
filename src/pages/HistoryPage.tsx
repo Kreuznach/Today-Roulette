@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRouletteGame } from '@/features/roulette/hooks/useRouletteGame';
 import { HistoryList } from '@/features/roulette/components/HistoryList';
+import { WeeklyCalendar } from '@/features/roulette/components/WeeklyCalendar';
 import { ResultCard } from '@/features/roulette/components/ResultCard';
 import type { RoulettePlayRecord } from '@/features/roulette/types';
 import { formatDateKorean } from '@/features/roulette/utils/date';
@@ -54,6 +55,8 @@ export function HistoryPage() {
         <p style={{ fontSize: '13px', color: '#8B95A1', marginBottom: '16px' }}>
           최근 7일 기록을 보여드려요
         </p>
+
+        <WeeklyCalendar records={history} />
 
         {/* 기록 목록 */}
         <HistoryList records={history} onSelectRecord={handleSelectRecord} />

@@ -1,14 +1,23 @@
 import type { RouletteFinalResult, RouletteCategoryKey } from '../types';
 import { CATEGORY_MAP } from '../data/categories';
+import { getResultEmoji } from '../data/emojis';
+import { pickTagline } from '../data/funTexts';
 
 interface ResultCardProps {
   categoryKey: RouletteCategoryKey;
   result: RouletteFinalResult;
   isFinalized?: boolean;
+  isNewDiscovery?: boolean;
 }
 
-export function ResultCard({ categoryKey, result, isFinalized = false }: ResultCardProps) {
+export function ResultCard({
+  categoryKey,
+  result,
+  isFinalized = false,
+  isNewDiscovery = false,
+}: ResultCardProps) {
   const category = CATEGORY_MAP[categoryKey];
+  const emoji = getResultEmoji(result.result_key, category.icon);
 
   return (
     <div
@@ -62,16 +71,53 @@ export function ResultCard({ categoryKey, result, isFinalized = false }: ResultC
             </span>
           )}
         </div>
-        <div
-          style={{
-            fontSize: '22px',
-            fontWeight: 700,
-            color: '#191F28',
-            lineHeight: 1.3,
-            letterSpacing: '-0.5px',
-          }}
-        >
-          {result.title}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            className="emoji-pop"
+            style={{
+              flexShrink: 0,
+              width: '52px',
+              height: '52px',
+              borderRadius: '16px',
+              background: '#FFFFFF',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '30px',
+              boxShadow: `0 2px 8px ${category.color}30`,
+            }}
+          >
+            {emoji}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            {isNewDiscovery && (
+              <div
+                style={{
+                  display: 'inline-block',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  color: '#FFFFFF',
+                  background: '#F04452',
+                  padding: '2px 8px',
+                  borderRadius: '20px',
+                  marginBottom: '4px',
+                }}
+              >
+                🆕 새로운 칸 발견!
+              </div>
+            )}
+            <div
+              style={{
+                fontSize: '22px',
+                fontWeight: 700,
+                color: '#191F28',
+                lineHeight: 1.3,
+                letterSpacing: '-0.5px',
+              }}
+            >
+              {result.title}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -119,6 +165,24 @@ export function ResultCard({ categoryKey, result, isFinalized = false }: ResultC
           bgColor="#E6F9F5"
           isLast
         />
+      </div>
+
+      {/* 오늘의 한 줄 */}
+      <div
+        style={{
+          padding: '12px 24px',
+          background: '#F9FAFB',
+          borderTop: '1px solid #F2F4F6',
+          textAlign: 'center',
+          fontSize: '12px',
+          color: '#8B95A1',
+          letterSpacing: '-0.2px',
+        }}
+      >
+        {pickTagline(categoryKey, result.result_key)}
+        <div style={{ marginTop: '4px', fontSize: '11px', color: '#B0B8C1' }}>
+          하루 한 번, 오늘의 룰렛 🎡
+        </div>
       </div>
     </div>
   );

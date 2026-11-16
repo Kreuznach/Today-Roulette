@@ -10,6 +10,7 @@ import {
   loadRecentHistory,
   appendToHistory,
 } from '../storage/rouletteStorage';
+import { recordFinalized } from '../storage/funStatsStorage';
 
 export function useRouletteGame() {
   const [todayRecord, setTodayRecord] = useState<RoulettePlayRecord | null>(
@@ -61,6 +62,7 @@ export function useRouletteGame() {
       finalizedAt: new Date().toISOString(),
     };
     saveTodayRecord(updated);
+    recordFinalized(updated);
     appendToHistory(updated);
     setTodayRecord(updated);
   }, [todayRecord]);
@@ -78,6 +80,7 @@ export function useRouletteGame() {
         finalizedAt: new Date().toISOString(),
       };
       saveTodayRecord(updated);
+      recordFinalized(updated);
       appendToHistory(updated);
       setTodayRecord(updated);
     },
