@@ -20,16 +20,24 @@ export default defineConfig({
 
 ## 배포 전 체크리스트
 
-### 필수 환경변수
+### 환경변수 (앱에게 알려주는 설정 쪽지)
 
-| 변수 | 설명 | 예시 |
+꼭 넣어야 하는 값은 없어요. 아무것도 안 적으면 **광고가 꺼진 상태**로 빌드돼요.
+
+| 변수 | 설명 | 안 적으면? |
 |------|------|------|
-| `VITE_AD_GROUP_ID` | AIT 광고 그룹 ID | `ait_group_xxxxx` |
-| `VITE_AD_MOCK` | 개발 중 광고 Mock 모드 | `true` |
+| `VITE_ADS_ENABLED` | 광고 전체 스위치. `true`일 때만 켜져요 | 광고 꺼짐 |
+| `VITE_AD_ENV` | 광고가 켜졌을 때 어떤 광고를 쓸지 (`test` / `production`) | 개발 중엔 테스트 광고, 배포용 빌드엔 진짜 광고 |
 
-> `.env.example` 참조. 실제 값은 `.env.local`에 저장 (git 미포함)
+> 예시는 `.env.example`에 있어요. 내 컴퓨터에서만 쓸 값은 `.env.local`에 적어요 (git에 올라가지 않아요).
 
-### AIT SDK 연동 확인
+### 광고를 끈 채로 낼 때 (지금)
+
+- [ ] `.env.local`이나 터미널에 `VITE_ADS_ENABLED=true`가 남아 있지 않은지 확인
+- [ ] 결과 화면 버튼에 "광고"라는 말이 없는지 확인
+- [ ] "한 번 더 돌리기"를 누르면 광고 없이 룰렛으로 가는지 확인
+
+### AIT SDK 연동 확인 (광고를 켤 때만)
 
 - [ ] `GoogleAdMob.loadAppsInTossAdMob.isSupported()` 로 AIT 환경 여부 확인
 - [ ] `loadAppsInTossAdMob({ options, onEvent, onError })` 호출 테스트
@@ -52,8 +60,8 @@ export default defineConfig({
 
 - [ ] 당일 1회 제한 동작 (KST 자정 기준)
 - [ ] 카테고리 선택 → 룰렛 스핀 → 결과 흐름
-- [ ] 광고 재추첨 플로우 (mock 모드로 테스트)
-- [ ] 광고 dismissed 시 원래 결과 유지 확인
+- [ ] 재추첨은 하루 1번만 되고, 두 번째 결과가 최종 결과로 저장되는지 확인
+- [ ] (광고를 켤 때만) 광고를 중간에 닫으면 원래 결과가 남는지 확인
 - [ ] 히스토리 기록 7일 조회
 - [ ] localStorage 날짜 만료 처리
 

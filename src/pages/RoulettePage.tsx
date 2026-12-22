@@ -4,6 +4,7 @@ import { useRouletteGame } from '@/features/roulette/hooks/useRouletteGame';
 import { RouletteWheel } from '@/features/roulette/components/RouletteWheel';
 import { CATEGORY_MAP } from '@/features/roulette/data/categories';
 import { ROULETTE_RESULTS } from '@/features/roulette/data/results';
+import { ADS_ENABLED } from '@/lib/ads';
 
 export function RoulettePage() {
   const navigate = useNavigate();
@@ -115,7 +116,9 @@ export function RoulettePage() {
           {hasSpun
             ? '결과를 계산하는 중이에요...'
             : isRetry
-              ? '광고 시청 완료! 다시 돌려서 새로운 결과를 받아보세요'
+              ? ADS_ENABLED
+                ? '광고 시청 완료! 다시 돌려서 새로운 결과를 받아보세요'
+                : '이번 결과가 오늘의 최종 결과로 저장돼요'
               : '버튼을 누르면 오늘의 결과가 정해져요\n하루에 한 번만 돌릴 수 있어요'}
         </p>
       </div>

@@ -59,21 +59,30 @@ pnpm run build:ait
 
 ## 광고 환경 설정
 
-`VITE_AD_ENV` 환경변수로 광고 동작을 제어합니다:
+광고 승인을 받기 전이라 **지금은 광고가 꺼져 있어요.** 아래처럼 그냥 빌드하면 광고 없는 앱이 만들어져요.
 
-| 값 | 동작 |
-|----|------|
-| `test` | AIT 공식 테스트 광고 ID 사용 |
-| `production` | 프로덕션 광고 ID 강제 사용 |
-| 미설정 | DEV 빌드 → Mock, 프로덕션 빌드 → 실제 광고 |
-
-프로덕션 AIT 빌드:
 ```bash
-# 프로덕션 광고 ID를 명시적으로 지정하여 빌드
-VITE_AD_ENV=production pnpm run build
+pnpm run build
 ```
 
-프로덕션 광고 ID: `ait.v2.live.e5638822a9304075`
+승인을 받은 뒤 광고를 켜려면 `.env.local` 파일에 이렇게 적고 다시 빌드해요.
+
+```
+VITE_ADS_ENABLED=true
+VITE_AD_ENV=production
+```
+
+| 설정 | 값 | 동작 |
+|----|----|------|
+| `VITE_ADS_ENABLED` | `true` | 광고 켜기 |
+| | 그 외 / 안 적음 | 광고 끄기, 무료 재추첨 (기본) |
+| `VITE_AD_ENV` | `test` | 토스 공식 테스트 광고 사용 |
+| | `production` | 진짜 광고 사용 |
+| | 안 적음 | 개발 중엔 테스트 광고, 배포용 빌드엔 진짜 광고 |
+
+> `VITE_AD_ENV`는 광고가 켜져 있을 때만 의미가 있어요. 자세한 설명은 [05-ad-flow.md](./05-ad-flow.md)에 있어요.
+
+진짜 광고 ID: `ait.v2.live.e5638822a9304075`
 
 ---
 
@@ -119,3 +128,5 @@ node_modules/@apps-in-toss/web-framework/bin/ait.js deploy
 - `.ait` 파일은 `.gitignore`에 의해 저장소에서 제외됩니다 (용량 큰 바이너리)
 - `build:ait` 스크립트는 이미 만들어진 `dist/`를 상자(.ait)에 담기만 해요. `pnpm run build`를 쓰면 웹 빌드부터 AIT 빌드까지 한 번에 실행돼요
 - Windows에서 빌드 실행 시 Node.js 경고(`DEP0190`)는 무시해도 됩니다
+- PowerShell에서 "스크립트를 실행할 수 없으므로" 오류가 나오면 `pnpm` 대신 `pnpm.cmd`라고 써요 (예: `pnpm.cmd run build`)
+- `Cannot find module @rollup/rollup-win32-arm64-msvc` 오류가 나오면 `node`로 직접 실행하지 말고 `pnpm.cmd run build`나 `pnpm.cmd exec vite`처럼 pnpm으로 실행해요. 컴퓨터에 종류가 다른 Node.js가 함께 있을 때 생길 수 있어요

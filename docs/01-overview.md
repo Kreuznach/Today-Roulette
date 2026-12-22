@@ -11,7 +11,7 @@
 | **타깃** | Toss 앱 사용자 (전 연령, 특히 MZ 세대) |
 | **플레이 주기** | 하루 1회 |
 | **세션 길이** | 약 1~2분 |
-| **재미 요소** | 룰렛 스핀 애니메이션과 연출 문구, 이모지 결과 카드, 🔥 연속 방문, 📖 60칸 도감, 광고 보고 재추첨, 7일 이모지 달력 |
+| **재미 요소** | 룰렛 스핀 애니메이션과 연출 문구, 이모지 결과 카드, 🔥 연속 방문, 📖 60칸 도감, 하루 1회 재추첨(지금은 광고 없이 무료), 7일 이모지 달력 |
 
 ## 기술 스택
 
@@ -22,7 +22,7 @@
 | 라우팅 | React Router DOM v6 (HashRouter) |
 | 상태 관리 | React hooks (useState, useEffect) |
 | 영속성 | localStorage (KST 날짜 기반) |
-| 광고 SDK | Apps in Toss AIT Bridge (+ Dev Mock) |
+| 광고 SDK | Apps in Toss GoogleAdMob (**지금은 꺼 둠**, [05-ad-flow.md](./05-ad-flow.md) 참고) |
 | 패키지 매니저 | pnpm |
 
 ## 디렉토리 구조
@@ -34,7 +34,7 @@ src/
 ├── index.css                   # 전역 스타일 / 디자인 토큰
 ├── vite-env.d.ts               # Vite 환경변수 타입
 ├── lib/
-│   └── ads.ts                  # AIT SDK 추상화 + Dev Mock
+│   └── ads.ts                  # 광고 켜기/끄기 스위치 + 광고 호출
 ├── features/roulette/
 │   ├── types.ts                # 핵심 타입 정의
 │   ├── data/
@@ -72,7 +72,7 @@ src/
 ```
 홈(/) → 카테고리 선택(/category) → 룰렛(/roulette) → 1차 결과(/result)
                                                               ↓              ↓
-                                                    확정(/final)    광고 재추첨 → 최종(/final)
+                                                    확정(/final)    재추첨 → 최종(/final)
 홈(/) ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ←
                 ↕ (언제든 이동)
           기록(/history)

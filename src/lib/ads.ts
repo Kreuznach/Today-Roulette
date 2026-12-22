@@ -1,5 +1,12 @@
 import { GoogleAdMob } from '@apps-in-toss/web-framework';
 
+/**
+ * 광고 전체 스위치 (기본값: 꺼짐)
+ *  - VITE_ADS_ENABLED=true → 광고를 본 뒤 재추첨
+ *  - 그 외 / 미설정        → 광고 SDK를 호출하지 않고 무료로 재추첨
+ */
+export const ADS_ENABLED = import.meta.env.VITE_ADS_ENABLED === 'true';
+
 /** 재도전 광고 그룹 ID */
 const AD_GROUP_ID_PROD = 'ait.v2.live.e5638822a9304075';
 
@@ -36,6 +43,8 @@ function _isAitSupported(): boolean {
 /**
  * 광고 시청 후 재도전 기회 획득
  *
+ * 광고 스위치가 꺼져 있으면(ADS_ENABLED=false) 광고 없이 바로 true를 반환합니다.
+ *
  * AIT 환경: loadAppsInTossAdMob → showAppsInTossAdMob 두 단계로 동작합니다.
  *   - loaded 이벤트 수신 시 광고 준비 완료
  *   - userEarnedReward 이벤트 수신 시 보상 획득 확정
@@ -45,6 +54,8 @@ function _isAitSupported(): boolean {
  * @returns 광고를 끝까지 시청해 보상을 받으면 true, 아니면 false
  */
 export async function watchAd(): Promise<boolean> {
+  if (!ADS_ENABLED) return true;
+
   if (!_isAitSupported()) {
     await new Promise<void>((r) => setTimeout(r, 1500));
     return true;

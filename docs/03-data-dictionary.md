@@ -48,7 +48,7 @@
 | `firstResult` | `RouletteFinalResult \| null` | 1차 추첨 결과 |
 | `finalResult` | `RouletteFinalResult \| null` | 최종 확정 결과 |
 | `isFinalized` | `boolean` | 결과 확정 여부 |
-| `usedAdRetry` | `boolean` | 광고 재추첨 사용 여부 |
+| `usedAdRetry` | `boolean` | 오늘 재추첨을 썼는지 여부. 이름에 Ad(광고)가 있지만, 광고 없이 무료로 다시 돌려도 `true`가 돼요 |
 | `createdAt` | `number` | 생성 타임스탬프 (UTC ms) |
 | `finalizedAt` | `number \| undefined` | 확정 타임스탬프 |
 

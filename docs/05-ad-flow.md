@@ -1,78 +1,88 @@
-# 광고 재추첨 플로우
+# 재추첨과 광고 스위치
 
-## 개요
+> **지금 상태: 광고 꺼짐 (OFF)** — 하루에 한 번, 광고 없이 무료로 다시 돌릴 수 있어요.
 
-사용자는 1차 룰렛 결과를 받은 후, 광고를 시청하면 같은 카테고리 내에서 한 번 더 추첨할 기회를 얻습니다. 재추첨 기회는 하루 1회로 제한됩니다.
+## 왜 광고를 껐나요?
 
-## 상태 다이어그램
+앱인토스에서는 앱을 찾아온 사람(방문객)이 정해진 수만큼 모여야 광고 승인을 받을 수 있어요. 아직 승인 전이라서 광고를 잠시 꺼 두었어요.
+
+광고 코드는 **지우지 않았어요**. 방의 전등을 떼어 버린 게 아니라 스위치만 내린 것과 같아요. 승인을 받으면 스위치만 올리면 돼요.
+
+## 스위치는 어디에 있나요?
+
+`VITE_ADS_ENABLED`라는 **환경변수**가 스위치예요. 환경변수는 앱을 만들(빌드할) 때 건네주는 "설정 쪽지"예요.
+
+| 쪽지 내용 | 광고 | 다시 돌리려면? |
+|------|------|------|
+| 아무것도 안 적음 (기본) | 꺼짐 | 버튼만 누르면 돼요 |
+| `VITE_ADS_ENABLED=true` | 켜짐 | 광고를 끝까지 봐야 해요 |
+
+`true`라고 정확히 적었을 때만 켜져요. 깜빡하고 안 적어도 광고가 실수로 나오지 않아요.
+
+## 광고를 다시 켜는 방법
+
+1. 앱인토스에서 광고 승인을 받아요.
+2. 프로젝트 맨 위 폴더에 `.env.local` 파일을 만들고 한 줄을 적어요.
+   ```
+   VITE_ADS_ENABLED=true
+   ```
+3. 다시 빌드해요. 쪽지는 **빌드할 때만** 읽기 때문에, 이미 만든 `.ait` 파일은 바뀌지 않아요.
+   ```bash
+   pnpm run build
+   ```
+4. 새로 만든 `today-roulette.ait` 파일을 토스에 올려요.
+
+빌드하기 전에 앱 소개 글(`src/data/appInfo.json`)에도 광고를 보고 다시 돌린다는 내용을 적어요. 이 글은 스위치를 따라 자동으로 바뀌지 않아요.
+
+다시 끄고 싶으면 `.env.local`에서 그 줄을 지우고 빌드하면 돼요.
+
+## 화면은 어떻게 흘러가나요?
 
 ```
-[1차 결과 화면 /result]
-        │
-        ├─── "오늘 결과 확정" ──────────────────→ [최종 결과 /final]
-        │
-        └─── "광고 보고 한 번 더" (canRetry=true)
-                │
-                ↓
-         [확인 다이얼로그 표시]
-                │
-         ┌──────┴──────┐
-         │ 취소          │ 광고 보기
-         ↓              ↓
-     [원래 결과 유지]  startAd()  ← watchAd() 내부: load → show
-                        │
-                  ┌─────┴─────┐
-                  │ false       │ true (보상 획득)
-                  ↓            ↓
-            [에러 메시지]  navigate('/roulette', { state: { isRetry: true } })
-                                │
-                                ↓
-                    [룰렛 화면 /roulette (retry 모드)]
-                    "한 번 더 돌려보세요" 헤딩 표시
-                                │
-                         룰렛 돌리기 버튼 클릭
-                                │
-                         spinRetry() + saveRetryResult()
-                                │
-                                ↓
-                        [최종 결과 /final]
-                        (usedAdRetry=true 뱃지)
+[1차 결과 화면]
+   ├── "오늘 결과 확정하기" ─────────────→ [최종 결과]
+   └── "한 번 더 돌리기"
+          ↓
+      [정말 다시 할까요?] ── 취소 ──→ 원래 결과 그대로
+          ↓
+      광고 스위치가 켜져 있나요?
+          ├── 아니요(지금) ───────────────→ [룰렛 다시 돌리기] → [최종 결과]
+          └── 네 → 광고 보기
+                    ├── 끝까지 봤어요 ───→ [룰렛 다시 돌리기] → [최종 결과]
+                    └── 닫음 / 오류 ─────→ 안내 문구, 원래 결과 그대로
 ```
 
-## 코드 구현
+어느 쪽이든 재추첨은 **하루 1번**이고, 두 번째 결과가 최종 결과가 돼요.
 
-### `src/lib/ads.ts` — AIT Bridge 추상화
+## 어떤 파일이 무슨 일을 하나요?
+
+| 파일 | 하는 일 |
+|------|------|
+| `src/lib/ads.ts` | 스위치(`ADS_ENABLED`)와 광고를 부르는 함수(`watchAd`)가 있어요 |
+| `src/features/roulette/hooks/useRewardAd.ts` | "광고 불러오는 중", "오류" 같은 상태를 기억해요 |
+| `src/pages/ResultPage.tsx` | 스위치에 따라 버튼 글자를 바꿔요 |
+| `src/pages/RoulettePage.tsx` | 다시 돌릴 때 안내 문구를 바꿔요 |
+
+가장 중요한 코드는 `watchAd()` 맨 위의 이 한 줄이에요.
 
 ```typescript
-// AIT 환경: load → show 두 단계 순차 실행
-// 비 AIT 환경 (개발/브라우저): 1.5초 Mock 후 true 반환
-export async function watchAd(): Promise<boolean>  // 광고 시청 후 보상 획득 여부
+if (!ADS_ENABLED) return true;
 ```
 
-### `src/features/roulette/hooks/useRewardAd.ts` — 훅
+"광고가 꺼져 있으면, 광고를 부르지 말고 바로 통과!"라는 뜻이에요. 그래서 아래에 있는 광고 코드는 실행되지 않아요.
 
-```typescript
-const { adState, errorMessage, startAd, reset } = useRewardAd()
-// adState: 'idle' | 'loading' | 'done' | 'error'
-```
+## 광고가 켜졌을 때 어떤 광고가 나오나요?
 
-### `src/features/roulette/hooks/useRouletteGame.ts` — 게임 훅
+| 상황 | 동작 |
+|------|------|
+| 광고 기능이 없는 곳 (보통의 브라우저) | 1.5초 기다린 뒤 광고를 본 것처럼 통과 (연습용 가짜 광고) |
+| 토스 앱 + `VITE_AD_ENV=test` | 토스가 준 테스트 광고 |
+| 토스 앱 + `VITE_AD_ENV=production` | 진짜 광고 |
+| 토스 앱 + `VITE_AD_ENV` 안 적음 | 개발 중이면 테스트 광고, 배포용 빌드면 진짜 광고 |
 
-```typescript
-canRetry       // boolean: 오늘 재추첨 가능 여부
-spinRetry()    // () => RouletteFinalResult | null — 재추첨 실행 (RoulettePage retry 모드에서 호출)
-saveRetryResult(result) // 재추첨 결과 저장 (RoulettePage retry 모드에서 호출)
-```
+> ⚠️ 시험해 볼 때는 꼭 테스트 광고를 써요. 진짜 광고로 연습하면 규칙 위반이 될 수 있어요.
 
-## 환경별 동작
+## 알아 두기
 
-| 환경 | `watchAd()` |
-|------|------------|
-| DEV (비 AIT 환경) | 1.5초 지연 후 `true` 반환 (Mock) |
-| Production (AIT) | `GoogleAdMob` load → show 순차 실행 |
-
-## 보안 고려사항
-
-- `adGroupId`는 환경변수(`VITE_AD_GROUP_ID`)로 관리, 하드코딩 금지
-- 광고 완료 여부는 클라이언트 로컬에서 검증 (MVP 기준)
-- 서버 검증이 필요한 경우 v2에서 Supabase Edge Function으로 구현 예정
+- 광고 ID(어떤 광고를 보여줄지 정하는 이름표)는 `src/lib/ads.ts` 안에 적혀 있어요.
+- 광고를 끝까지 봤는지는 지금 사용자의 폰에서만 확인해요. 서버에서 한 번 더 확인하는 기능은 v2에서 만들 예정이에요.

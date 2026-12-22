@@ -4,6 +4,7 @@ import { useRouletteGame } from '@/features/roulette/hooks/useRouletteGame';
 import { useRewardAd } from '@/features/roulette/hooks/useRewardAd';
 import { ResultCard } from '@/features/roulette/components/ResultCard';
 import { CATEGORY_MAP } from '@/features/roulette/data/categories';
+import { ADS_ENABLED } from '@/lib/ads';
 
 export function ResultPage() {
   const navigate = useNavigate();
@@ -119,7 +120,9 @@ export function ResultPage() {
                 className="btn-secondary"
                 onClick={handleAdRetryRequest}
               >
-                광고 시청 후 같은 카테고리에서 한 번 더 돌리기
+                {ADS_ENABLED
+                  ? '광고 시청 후 같은 카테고리에서 한 번 더 돌리기'
+                  : '같은 카테고리에서 한 번 더 돌리기'}
               </button>
             )}
 
@@ -189,14 +192,14 @@ export function ResultPage() {
                   cursor: 'pointer',
                 }}
               >
-                광고 보기
+                {ADS_ENABLED ? '광고 보기' : '다시 돌리기'}
               </button>
             </div>
           </div>
         )}
 
         {/* 광고 로딩/시청 중 */}
-        {adFlowStep === 'loading' && (
+        {ADS_ENABLED && adFlowStep === 'loading' && (
           <div
             style={{
               display: 'flex',
